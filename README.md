@@ -3,7 +3,8 @@
 Ask questions about the documents in a Google Drive folder and get answers with sources.
 
 Drive RAG syncs PDFs, Google Docs, Word and text files from Drive, splits them into chunks, embeds
-them, and answers questions with a local or hosted LLM. It is an HTTP API built with FastAPI.
+them, and answers questions with a local or hosted LLM. It is an HTTP API built with
+FastAPI, with one small web page.
 
 - **Demo video:** [docs/demo.mp4](docs/demo.mp4)
 - **Sample queries and outputs:** [docs/sample_queries.md](docs/sample_queries.md)
@@ -70,6 +71,8 @@ Both use the read-only Drive scope.
 .venv/bin/uvicorn app.api.main:app
 ```
 
+Open <http://localhost:8000> to sync and ask questions in the browser, or call the API:
+
 ```bash
 curl -X POST 'localhost:8000/sync-drive?wait=true'
 curl -X POST localhost:8000/ask -H 'Content-Type: application/json' -d '{"query": "What is our refund policy?"}'
@@ -108,6 +111,7 @@ Then run `DRIVE=http://localhost:9090 scripts/demo.sh` in a third.
 | `POST /sync-drive` | Start a sync. Returns `202` and a job id; `?wait=true` waits for the result; `?full=true` rebuilds the index. |
 | `GET /sync-drive/{job_id}` | Status and result of a sync |
 | `POST /ask` | Answer a question |
+| `GET /` | Web page to sync, see the files and ask questions |
 | `GET /documents` | Every file seen, with its status, warnings and errors |
 | `GET /health` | Vector store status and chunk count |
 
@@ -188,7 +192,7 @@ The `qwen2.5-coder:7b` results for the sample and extra questions are from a rea
 The other results are from the Drive emulator with the same files.
 
 The extra questions exposed failures that were then fixed, so they are not an independent test. The
-four no-answer questions were run by hand and are not in the script. Answers took about 5 to 20
+four no-answer questions were run by hand and are not in the script. Answers took about 5 to 30
 seconds on a 16 GB M4 Mac that was short of memory.
 
 ## Limits
