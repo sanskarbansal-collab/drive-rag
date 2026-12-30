@@ -8,6 +8,7 @@ labelled on screen, so model latency is not hidden.
 """
 import os
 import pty
+import select
 import subprocess
 import sys
 import time
@@ -27,8 +28,17 @@ def record() -> list[tuple[float, bytes]]:
         os.environ.update(TERM="xterm-256color", COLUMNS=str(COLS), LINES=str(ROWS))
         os.execvp("bash", ["bash", "scripts/demo.sh"])
     events, start = [], time.monotonic()
+    inputs = [fd, 0]  # forward our stdin, so the Enter in step 7 reaches the demo
     while True:
         try:
+            ready = select.select(inputs, [], [])[0]
+            if 0 in ready:
+                if typed := os.read(0, 1024):
+                    os.write(fd, typed)
+                else:
+                    inputs.remove(0)
+            if fd not in ready:
+                continue
             data = os.read(fd, 65536)
         except OSError:
             break

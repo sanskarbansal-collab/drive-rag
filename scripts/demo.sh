@@ -1,9 +1,11 @@
 #!/usr/bin/env bash
-# Terminal demo of the whole system. Needs the API on :8000 and the local Drive
-# emulator on :9090 (see README, "Try it without a Google account").
+# Terminal demo of the whole system. Needs the API on :8000 with an empty index.
+# By default it expects a real Google Drive folder and pauses while you make the
+# three changes in step 7. To use the local emulator instead (see README, "Try it
+# without a Google account"), run: DRIVE=http://localhost:9090 scripts/demo.sh
 set -euo pipefail
 API=${API:-http://localhost:8000}
-DRIVE=${DRIVE:-http://localhost:9090}
+DRIVE=${DRIVE:-}  # emulator URL, empty for real Google Drive
 HR_KEY=${RESTRICTED_ACCESS_KEY:-demo-hr-key}
 cd "$(dirname "$0")/.."
 
@@ -33,7 +35,11 @@ print(json.dumps({k: r[k] for k in ("answer", "sources", "cached")}, indent=2, e
 }
 
 say "Drive RAG: ask questions about documents in Google Drive"
-say "This recording uses a local emulator of the Drive v3 API, not a real Google account."
+if [ -n "$DRIVE" ]; then
+  say "This run uses a local emulator of the Drive v3 API, not a real Google account."
+else
+  say "Source: a real Google Drive folder, read through a service account with Viewer access."
+fi
 say "1. First sync: PDF, Google Docs and TXT files, including a scan (OCR) and broken files"
 sync_drive
 say "2. Questions, answered from the documents with sources"
@@ -53,9 +59,13 @@ ask "What is the salary of the Chief Executive?" "" "$HR_KEY"
 say "6. Metadata filters: search an archived policy on request"
 ask "What was the refund window?" '"filters": {"file_name": "Refund_Policy_2024.pdf", "include_archived": true}'
 say "7. Change files in Drive: edit the refund policy, rename the SOP, delete the leave policy"
-curl -sf -X POST "$DRIVE/_test/edit/Refund_Policy.pdf" --data-binary @sample_data/sync_changes/Refund_Policy.pdf >/dev/null
-curl -sf -X POST "$DRIVE/_test/rename/IT_Security_SOP.txt" -H 'Content-Type: application/json' -d '{"new_name": "SOP-SEC-014.txt"}' >/dev/null
-curl -sf -X POST "$DRIVE/_test/trash/Leave_Policy" >/dev/null
+if [ -n "$DRIVE" ]; then
+  curl -sf -X POST "$DRIVE/_test/edit/Refund_Policy.pdf" --data-binary @sample_data/sync_changes/Refund_Policy.pdf >/dev/null
+  curl -sf -X POST "$DRIVE/_test/rename/IT_Security_SOP.txt" -H 'Content-Type: application/json' -d '{"new_name": "SOP-SEC-014.txt"}' >/dev/null
+  curl -sf -X POST "$DRIVE/_test/trash/Leave_Policy" >/dev/null
+else
+  read -r -p "Make these three changes in Google Drive, then press Enter. "
+fi
 say "Incremental sync: only the changes are processed"
 sync_drive
 ask "What is our refund policy?"
