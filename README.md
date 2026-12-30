@@ -99,7 +99,7 @@ In a second terminal:
 DRIVE_AUTH=none DRIVE_API_BASE=http://localhost:9090 DRIVE_FOLDER_ID=root-folder RESTRICTED_ACCESS_KEY=demo-hr-key .venv/bin/uvicorn app.api.main:app
 ```
 
-Then run `scripts/demo.sh` in a third.
+Then run `DRIVE=http://localhost:9090 scripts/demo.sh` in a third.
 
 ## API
 
@@ -184,13 +184,17 @@ models. Set `OPENSEARCH_TEST_URL=http://localhost:9200` to include the OpenSearc
 | Extra questions with no answer in the documents | 4/4 | 2/4 |
 | Sample questions, after edit, rename and delete | 12/12 | not run |
 
+The `qwen2.5-coder:7b` results for the sample and extra questions are from a real Google Drive folder.
+The other results are from the Drive emulator with the same files.
+
 The extra questions exposed failures that were then fixed, so they are not an independent test. The
 four no-answer questions were run by hand and are not in the script. Answers took about 5 to 20
 seconds on a 16 GB M4 Mac that was short of memory.
 
 ## Limits
 
-- The connector has been tested against the Drive emulator, not yet against a live Google account.
+- The service account login has been tested against a real Drive folder. The OAuth login has not.
+- OpenSearch and Docker Compose have been tested with the Drive emulator only.
 - Restricted folders use one shared key, not each user's Drive permissions. A production version
   should copy file permissions from Drive and sign users in.
 - `/sync-drive` and `/ask` need no login. Put the API behind a gateway before exposing it.

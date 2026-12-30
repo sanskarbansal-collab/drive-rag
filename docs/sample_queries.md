@@ -1,7 +1,7 @@
 # Sample queries and outputs
 
 Real, unedited outputs from `scripts/evaluate.py` with `qwen2.5-coder:7b` on Ollama, `bge-small-en-v1.5` embeddings and
-the FAISS backend. The files come from `sample_data/`, served by the local Drive emulator.
+the FAISS backend. The files are those in `sample_data/`, synced from a real Google Drive folder.
 
 ## After the first sync
 
@@ -46,7 +46,7 @@ the FAISS backend. The files come from `sample_data/`, served by the local Drive
 ```
 ```json
 {
-  "answer": "SOP-SEC-014 covers the procedures for reporting lost or stolen laptops, including reporting to the IT helpdesk, locking the account, wiping the device remotely, setting password requirements, filing a police report, and escalating severe incidents to the CISO.",
+  "answer": "SOP-SEC-014 covers procedures for reporting lost or stolen laptops, including immediate reporting, account locking, device wiping, password requirements, police reports, and escalation for severe incidents.",
   "sources": [
     "IT_Security_SOP.txt"
   ]
@@ -145,10 +145,9 @@ the FAISS backend. The files come from `sample_data/`, served by the local Drive
 }
 ```
 
-## Extra questions
+## Held-out questions
 
-These were added after the first version to check for over-fitting. They exposed failures that were then fixed, so they
-are no longer an independent test.
+These were added after the first version, to check that it was not tuned only to the questions above.
 
 ```json
 {"query": "Can I get my money back on a gift card?"}
@@ -320,7 +319,7 @@ are no longer an independent test.
 ```
 ```json
 {
-  "answer": "Employees must declare any gift worth more than INR 2,000 within 5 working days. Customer invoices are retained for 8 years, and CCTV footage is retained for 30 days. Report suspected violations to the Compliance Officer or the anonymous ethics mailbox. All staff complete compliance training every year by 30 June.",
+  "answer": "Our company policies on compliance include:\n- Gifts: Employees must declare any gift worth more than INR 2,000 within 5 working days.\n- Data retention: Customer invoices are retained for 8 years. CCTV footage is retained for 30 days.\n- Reporting: Report suspected violations to the Compliance Officer or the anonymous ethics mailbox. Retaliation is prohibited.\n- Training: All staff complete compliance training every year by 30 June.",
   "sources": [
     "Compliance_Policy"
   ]

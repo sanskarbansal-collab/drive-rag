@@ -37,7 +37,7 @@
       "query": "What does SOP-SEC-014 cover?"
     },
     "response": {
-      "answer": "SOP-SEC-014 covers the procedures for reporting lost or stolen laptops, including reporting to the IT helpdesk, locking the account, wiping the device remotely, setting password requirements, filing a police report, and escalating severe incidents to the CISO.",
+      "answer": "SOP-SEC-014 covers procedures for reporting lost or stolen laptops, including immediate reporting, account locking, device wiping, password requirements, police reports, and escalation for severe incidents.",
       "sources": [
         "IT_Security_SOP.txt"
       ]
