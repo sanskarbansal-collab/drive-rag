@@ -75,6 +75,11 @@ async def test_archived_and_restricted_files_stay_out_of_the_prompt(synced, serv
     assert r.status_code == 422
 
 
+async def test_page_is_served(client):
+    r = await client.get("/")
+    assert r.status_code == 200 and r.headers["content-type"].startswith("text/html")
+
+
 async def test_filters(synced, service):
     await ask(synced, "policy days", filters={"file_type": "gdoc"})
     assert "Compliance_Policy" in service.llm.prompts[-1] and ".pdf" not in service.llm.prompts[-1]

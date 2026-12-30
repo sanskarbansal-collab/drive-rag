@@ -1,5 +1,6 @@
 from app.llm.answer import NOT_FOUND, build_prompt, fit, focus_tables, generate
 from app.models import Chunk, Hit
+from app.search.text import snippet
 from tests.conftest import ScriptedLLM
 
 ROWS = [f"Grade: G{g}, Tier {t} | Hotel: {g}{t}00" for g in range(1, 6) for t in range(1, 4)]
@@ -64,3 +65,9 @@ def test_whole_document_questions_list_its_sections():
     ask = lambda q: build_prompt(q, [(h, h.chunk.text)])  # noqa: E731
     assert "Gifts; Data retention" in ask("What are our company policies on compliance?")
     assert "Gifts; Data retention" not in ask("What is the compliance training policy?")
+
+
+def test_snippet_shows_the_matching_row():
+    text = "\n".join(ROWS)
+    assert snippet(text, "hotel limit for grade G4 in Tier 2").startswith("Grade: G4, Tier 2 | Hotel: 4200")
+    assert snippet("Refunds take 14 days.\nContact support.", "refund policy").startswith("Refunds take")

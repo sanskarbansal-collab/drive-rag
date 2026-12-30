@@ -6,18 +6,22 @@ import uuid
 from collections import OrderedDict
 from contextlib import asynccontextmanager
 from datetime import timezone
+from pathlib import Path
 
 from fastapi import Depends, FastAPI, Header, HTTPException, Request, Response
+from fastapi.responses import FileResponse
 
 from app.api.schemas import AskRequest, AskResponse, Citation, Document, SyncJob
 from app.config import get_settings
 from app.connectors.google_drive import DriveError
 from app.llm.client import LLMError
 from app.models import Filters
+from app.search.text import snippet
 from app.service import RAGService
 
 log = logging.getLogger(__name__)
 MAX_JOBS = 50
+PAGE = Path(__file__).with_name("index.html")
 
 
 def create_app(service: RAGService | None = None) -> FastAPI:
@@ -50,6 +54,10 @@ def create_app(service: RAGService | None = None) -> FastAPI:
             job.status = "failed"
         finally:
             app.state.running = None
+
+    @app.get("/", include_in_schema=False)
+    async def page():
+        return FileResponse(PAGE)
 
     @app.post("/sync-drive", response_model=SyncJob, status_code=202)
     async def sync_drive(response: Response, wait: bool = False, full: bool = False):
@@ -93,7 +101,7 @@ def create_app(service: RAGService | None = None) -> FastAPI:
             answer=answer.text, cached=cached,
             sources=list(dict.fromkeys(c.file_name for c in chunks)),
             citations=[Citation(file_name=c.file_name, path=c.path, doc_id=c.doc_id, page=c.page,
-                                section=c.heading, link=c.link, snippet=c.text[:240]) for c in chunks])
+                                section=c.heading, link=c.link, snippet=snippet(c.text, body.query)) for c in chunks])
 
     @app.get("/documents", response_model=list[Document])
     async def documents(service: RAGService = Depends(svc),
